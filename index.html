@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>灵光卡片 · 极简名片与灵感工具</title>
+    <!-- Font Awesome 6 (免费图标库，用于社交图标和装饰) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 10% 30%, #0b0f1c, #05080f);
+            background-attachment: fixed;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Helvetica Neue', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* 动态流光背景装饰 (增加简约动感) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 70% 40%, rgba(88, 130, 255, 0.08), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 磨砂玻璃卡片 */
+        .glass-card {
+            max-width: 620px;
+            width: 100%;
+            background: rgba(18, 22, 35, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.05) inset;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 2;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 30px 50px -15px rgba(0, 0, 0, 0.6);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 内边距区域 */
+        .card-content {
+            padding: 2rem 2rem 2rem 2rem;
+        }
+
+        /* 头像 + 名称区域 */
+        .profile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .avatar-icon {
+            background: linear-gradient(135deg, #3b82f6, #9333ea);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            color: white;
+            box-shadow: 0 12px 25px -8px rgba(59, 130, 246, 0.4);
+            margin-bottom: 1.2rem;
+            transition: scale 0.2s;
+        }
+
+        .avatar-icon i {
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .avatar-icon:hover {
+            scale: 1.02;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #F0F3FF, #C0D4FF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .tagline {
+            color: #9aa6c7;
+            font-size: 0.95rem;
+            margin-top: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tagline i {
+            font-size: 0.8rem;
+            color: #5f7ef2;
+        }
+
+        /* 社交链接区 */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            margin: 1.5rem 0 1.8rem 0;
+        }
+
+        .social-icon {
+            background: rgba(255, 255, 255, 0.05);
+            width: 44px;
+            height: 44px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ccd6f6;
+            font-size: 1.4rem;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .social-icon:hover {
+            background: #3b82f6;
+            color: white;
+            transform: translateY(-3px);
+            border-color: rgba(59,130,246,0.6);
+            box-shadow: 0 8px 18px -6px #3b82f670;
+        }
+
+        /* 信息卡片模块 (通用样式) */
+        .info-panel {
+            background: rgba(10, 14, 23, 0.5);
+            border-radius: 1.8rem;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.6rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+            color: #7b8cce;
+            margin-bottom: 0.75rem;
+        }
+
+        .panel-title i {
+            font-size: 1rem;
+        }
+
+        /* 时间区域 */
+        .datetime-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .greeting {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #eef3ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clock {
+            font-family: 'JetBrains Mono', monospace, system-ui;
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: white;
+            text-shadow: 0 0 5px rgba(59,130,246,0.3);
+        }
+
+        .date {
+            color: #9aa7d4;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 灵感区域 */
+        .quote-section {
+            margin: 0.5rem 0 0.8rem 0;
+        }
+
+        .quote-text {
+            font-size: 1.25rem;
+            line-height: 1.45;
+            color: #f0f3fc;
+            font-weight: 450;
+            margin: 0.5rem 0 0.8rem 0;
+            quotes: "“" "”" "‘" "’";
+            padding: 0 0.2rem;
+        }
+
+        .quote-text::before {
+            content: "“";
+            font-size: 1.6rem;
+            color: #5f7ef2;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        .quote-text::after {
+            content: "”";
+            font-size: 1.6rem;
+            color: #5f7ef2;
+            margin-left: 4px;
+            vertical-align: bottom;
+        }
+
+        .quote-author {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #8e9cd4;
+            border-top: 1px dashed rgba(255,255,255,0.15);
+            display: inline-block;
+            width: 100%;
+            padding-top: 0.6rem;
+            margin-top: 0.2rem;
+        }
+
+        .quote-author i {
+            font-size: 0.7rem;
+            margin-right: 4px;
+        }
+
+        /* 按钮 */
+        .inspire-btn {
+            background: linear-gradient(95deg, #2b3b6e20, #1e2b4c30);
+            border: 1px solid rgba(93, 141, 255, 0.4);
+            color: #c6d9ff;
+            padding: 0.7rem 1.5rem;
+            border-radius: 3rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s;
+            width: 100%;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 0.4rem;
+        }
+
+        .inspire-btn i {
+            font-size: 0.9rem;
+            transition: transform 0.2s;
+        }
+
+        .inspire-btn:hover {
+            background: #2d4480c0;
+            border-color: #5f8eff;
+            color: white;
+            box-shadow: 0 5px 14px -5px #2d60ff60;
+        }
+
+        .inspire-btn:hover i {
+            transform: rotate(15deg);
+        }
+
+        .inspire-btn:active {
+            scale: 0.97;
+        }
+
+        /* 底部footer */
+        .footer-note {
+            text-align: center;
+            margin-top: 1.8rem;
+            font-size: 0.7rem;
+            color: #5b6a9b;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 1.2rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-note span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 500px) {
+            .card-content {
+                padding: 1.5rem;
+            }
+            .clock {
+                font-size: 1.6rem;
+            }
+            .quote-text {
+                font-size: 1.05rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            .social-links {
+                gap: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-card">
+    <div class="card-content">
+
+        <!-- 头像 + 名称区域 -->
+        <div class="profile">
+            <div class="avatar-icon">
+                <i class="fas fa-feather-alt"></i>
+            </div>
+            <h1>林星河 · Starlin</h1>
+            <div class="tagline">
+                <i class="fas fa-code"></i> 创意前端
+                <i class="fas fa-circle" style="font-size: 0.3rem; vertical-align: middle;"></i>
+                <i class="fas fa-palette"></i> 设计驱动
+                <i class="fas fa-circle" style="font-size: 0.3rem;"></i>
+                <i class="fas fa-cloud-moon"></i> 灵感捕手
+            </div>
+        </div>
+
+        <!-- 社交媒体链接（可替换成真实链接，目前为占位符无跳转影响） -->
+        <div class="social-links">
+            <a href="javascript:void(0)" class="social-icon" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="javascript:void(0)" class="social-icon" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="javascript:void(0)" class="social-icon" aria-label="Dribbble"><i class="fab fa-dribbble"></i></a>
+            <a href="javascript:void(0)" class="social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        </div>
+
+        <!-- 实时时钟卡片 + 问候 -->
+        <div class="info-panel">
+            <div class="panel-title">
+                <i class="far fa-clock"></i>
+                <span>此刻时光</span>
+            </div>
+            <div class="datetime-box">
+                <div class="greeting">
+                    <i class="fas fa-hand-peace"></i>
+                    <span id="greetingMessage">加载中...</span>
+                </div>
+                <div class="clock" id="liveClock">--:--:--</div>
+                <div class="date">
+                    <i class="far fa-calendar-alt"></i>
+                    <span id="liveDate">----年--月--日</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 灵感引擎 · 随机名言区域 -->
+        <div class="info-panel">
+            <div class="panel-title">
+                <i class="fas fa-lightbulb"></i>
+                <span>片刻灵感</span>
+            </div>
+            <div class="quote-section">
+                <div class="quote-text" id="quoteText">
+                    代码如诗，简洁优雅是最高级的浪漫。
+                </div>
+                <div class="quote-author" id="quoteAuthor">
+                    <i class="fas fa-pen-fancy"></i> 佚名 · 编程哲学
+                </div>
+                <button class="inspire-btn" id="newQuoteBtn">
+                    <i class="fas fa-sync-alt"></i> 随机灵感
+                </button>
+            </div>
+        </div>
+
+        <!-- 页脚 · Vercel 部署标识 -->
+        <div class="footer-note">
+            <span><i class="fas fa-feather"></i> 瞬间 · 灵感卡片</span>
+            <span><i class="fas fa-crown"></i> 部署于 Vercel</span>
+            <span><i class="far fa-copyright"></i> <span id="currentYear"></span> 星河创意</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 1. 名言库 (亲切有力) ----------
+        const quoteLibrary = [
+            { text: "设计不只是它看起来怎样，还在于它如何工作。", author: "Steve Jobs" },
+            { text: "代码的优雅在于，让复杂的事情变得简单明了。", author: "Linus Torvalds" },
+            { text: "创造力是智力的乐趣。", author: "Albert Einstein" },
+            { text: "最好的方式就是去实现它。", author: "Picasso 精神" },
+            { text: "简单是终极的精致。", author: "Leonardo da Vinci" },
+            { text: "任何足够先进的技术都与魔法无异。", author: "Arthur C. Clarke" },
+            { text: "保持好奇，永远探索，世界由代码与诗组成。", author: "星际开发者" },
+            { text: "先让代码跑起来，再让它优雅起来。", author: "编程格言" },
+            { text: "灵感就像清晨的鸟鸣，你需要安静才能听见。", author: "Starlin" },
+            { text: "相信过程，拥抱变化，你会抵达未曾预料的彼岸。", author: "敏捷寓言" }
+        ];
+
+        // DOM 元素
+        const quoteTextEl = document.getElementById('quoteText');
+        const quoteAuthorEl = document.getElementById('quoteAuthor');
+        const newQuoteBtn = document.getElementById('newQuoteBtn');
+        const liveClockEl = document.getElementById('liveClock');
+        const liveDateEl = document.getElementById('liveDate');
+        const greetingMsgSpan = document.getElementById('greetingMessage');
+        const currentYearSpan = document.getElementById('currentYear');
+
+        // ---------- 2. 随机名言函数 ----------
+        function getRandomQuote() {
+            const randomIndex = Math.floor(Math.random() * quoteLibrary.length);
+            return quoteLibrary[randomIndex];
+        }
+
+        // 更新界面上的名言
+        function updateQuote() {
+            const { text, author } = getRandomQuote();
+            quoteTextEl.textContent = text;
+            // 处理作者显示格式
+            let authorDisplay = author;
+            if (!authorDisplay || authorDisplay.trim() === "") {
+                authorDisplay = "未知哲人";
+            }
+            quoteAuthorEl.innerHTML = `<i class="fas fa-pen-fancy"></i> ${authorDisplay}`;
+        }
+
+        // 初始化随机一条名言 (非重复逻辑可随机)
+        function initRandomQuote() {
+            updateQuote();
+        }
+
+        // ---------- 3. 实时时钟与动态问候语 ----------
+        function updateDateTime() {
+            const now = new Date();
+            // 时间 HH:MM:SS 补零
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            const timeString = `${hours}:${minutes}:${seconds}`;
+            liveClockEl.textContent = timeString;
+
+            // 日期格式化: 2025年12月08日 周一 (中国本地化)
+            const year = now.getFullYear();
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            const day = now.getDate().toString().padStart(2, '0');
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const weekday = weekdays[now.getDay()];
+            const dateString = `${year}年${month}月${day}日 ${weekday}`;
+            liveDateEl.textContent = dateString;
+
+            // 动态问候语 (根据小时)
+            const hour = now.getHours();
+            let greeting = '';
+            let emoji = '';
+            if (hour >= 5 && hour < 12) {
+                greeting = '清晨好';
+                emoji = '🌤️';
+            } else if (hour >= 12 && hour < 14) {
+                greeting = '午间好';
+                emoji = '☀️';
+            } else if (hour >= 14 && hour < 18) {
+                greeting = '午后好';
+                emoji = '🍃';
+            } else if (hour >= 18 && hour < 22) {
+                greeting = '暮色好';
+                emoji = '🌙';
+            } else {
+                greeting = '星辰好';
+                emoji = '✨';
+            }
+            greetingMsgSpan.innerHTML = `${greeting}，星野旅人 ${emoji}`;
+        }
+
+        // 每秒刷新时钟
+        let clockInterval = null;
+
+        function startClock() {
+            updateDateTime();    // 立即执行一次
+            if (clockInterval) clearInterval(clockInterval);
+            clockInterval = setInterval(updateDateTime, 1000);
+        }
+
+        // ---------- 4. 年份动态显示 ----------
+        function setFooterYear() {
+            const now = new Date();
+            currentYearSpan.textContent = now.getFullYear();
+        }
+
+        // ---------- 5. 绑定点击随机灵感按钮并增加微动效 ----------
+        function bindEvents() {
+            if (newQuoteBtn) {
+                // 避免快速多次点击产生大量重绘，无妨，增加简单防抖也不必需，但友好
+                newQuoteBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // 额外迷你动画反馈（按钮已经有CSS缩放效果，改变名言内容优雅）
+                    updateQuote();
+                    // 给卡片一个轻微闪光感
+                    const panel = newQuoteBtn.closest('.info-panel');
+                    if (panel) {
+                        panel.style.transition = 'background 0.15s';
+                        panel.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
+                        setTimeout(() => {
+                            panel.style.backgroundColor = '';
+                        }, 180);
+                    }
+                });
+            }
+        }
+
+        // ---------- 6. 可选的背景轻柔样式 + 页面加载完成时额外添加首条随机名言+社交优雅占位无报错 ----------
+        function init() {
+            // 随机名言起始
+            initRandomQuote();
+            // 启动时钟
+            startClock();
+            // 设置footer年份
+            setFooterYear();
+            // 绑定事件
+            bindEvents();
+
+            // 额外小彩蛋：控制台输出有意思的问候
+            console.log('%c✨ 灵光卡片已加载 | 部署于 Vercel，灵感随时更新 ✨', 'color: #5f7ef2; font-size: 14px; font-weight: bold;');
+        }
+
+        // 等DOM完全加载后再执行, 确保元素存在
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        // 页面关闭时清理定时器（好习惯）
+        window.addEventListener('beforeunload', () => {
+            if (clockInterval) {
+                clearInterval(clockInterval);
+            }
+        });
+    })();
+</script>
+</body>
+</html>
